@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7fb" />
+    <meta name="description" content="중등 지리 상식을 가볍게 확인하는 5문제 퀴즈" />
+    <title>지리 한입 퀴즈</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html" aria-label="지리 한입 퀴즈 처음으로">
+          <span class="brand-mark" aria-hidden="true">지</span>
+          <span>지리 한입</span>
+        </a>
+        <span class="topbar-note">중등 지리 · 5문제</span>
+      </header>
+
+      <section class="quiz-card" aria-labelledby="page-title">
+        <div class="intro">
+          <p class="eyebrow">오늘의 미니 퀴즈</p>
+          <h1 id="page-title">세상을 읽는<br class="mobile-break" /> 지리 한입</h1>
+          <p class="intro-copy">차근차근 풀어 보세요. 답을 고르면 바로 확인할 수 있어요.</p>
+        </div>
+
+        <div id="quiz" class="quiz" aria-live="polite">
+          <div class="quiz-meta">
+            <span id="question-count" class="question-count">문제 1 <span>/ 5</span></span>
+            <span id="score-count" class="score-count">현재 점수 <strong>0</strong></span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div class="question-block">
+            <p id="question-text" class="question-text" tabindex="-1"></p>
+            <div id="answer-list" class="answer-list" role="group" aria-label="답 선택지"></div>
+          </div>
+
+          <div id="feedback" class="feedback" hidden>
+            <div class="feedback-heading">
+              <span id="feedback-icon" class="feedback-icon" aria-hidden="true"></span>
+              <p id="feedback-title"></p>
+            </div>
+            <p id="feedback-explanation" class="feedback-explanation"></p>
+          </div>
+
+          <button id="next-button" class="primary-button next-button" type="button" hidden>다음 문제 <span aria-hidden="true">→</span></button>
+        </div>
+
+        <section id="result" class="result" aria-live="polite" hidden>
+          <div class="result-badge" aria-hidden="true">완료!</div>
+          <p class="eyebrow">퀴즈 결과</p>
+          <h2 id="result-title">멋지게 마쳤어요</h2>
+          <p id="result-score" class="result-score"></p>
+          <p id="result-copy" class="result-copy"></p>
+          <button id="restart-button" class="primary-button" type="button">다시 풀기 <span aria-hidden="true">↻</span></button>
+        </section>
+
+        <footer class="card-footer"><span class="footer-dot" aria-hidden="true"></span>정답을 맞히며 지도를 넓혀 가요</footer>
+      </section>
+      <p class="page-caption">하루 5문제, 지리 감각 한 스푼</p>
+    </main>
+  </body>
+</html>
