@@ -4,10 +4,113 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f5f7fb" />
-    <meta name="description" content="중등 지리 상식을 가볍게 확인하는 5문제 퀴즈" />
+    <meta name="description" content="중등 지리 20문제 중 5문제를 골라 푸는 미니 퀴즈" />
     <title>지리 한입 퀴즈</title>
-    <link rel="stylesheet" href="styles.css" />
-    <script src="script.js" defer></script>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #202941;
+        --muted: #7f899e;
+        --line: #e9edf4;
+        --paper: #ffffff;
+        --canvas: #f5f7fb;
+        --blue: #5068d8;
+        --blue-dark: #3e54bf;
+        --green: #16856c;
+        --green-soft: #e9f7f2;
+        --red: #c75459;
+        --red-soft: #fff0ef;
+        font-family: 'DM Sans', 'Noto Sans KR', sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 8% 9%, rgba(126, 145, 235, .12), transparent 23rem),
+          radial-gradient(circle at 96% 91%, rgba(111, 197, 174, .12), transparent 23rem),
+          var(--canvas);
+      }
+      button, a { font: inherit; }
+      button:focus-visible, a:focus-visible { outline: 3px solid #91a1ff; outline-offset: 3px; }
+      [hidden] { display: none !important; }
+
+      .page-shell { width: min(100% - 36px, 760px); margin: 0 auto; padding: 28px 0 22px; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 27px; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 800; letter-spacing: -.04em; }
+      .brand-mark { display: grid; width: 33px; height: 33px; place-items: center; color: white; border-radius: 11px; background: var(--blue); box-shadow: 0 6px 14px #5068d833; }
+      .topbar-note { color: var(--muted); font-size: 12px; font-weight: 600; }
+      .quiz-card { padding: 39px 48px 22px; overflow: hidden; border: 1px solid #ffffff; border-radius: 25px; background: var(--paper); box-shadow: 0 20px 60px #263a6712, 0 2px 8px #263a6708; }
+      .intro { margin-bottom: 32px; }
+      .eyebrow { margin: 0 0 10px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+      h1 { margin: 0; font-size: clamp(27px, 5vw, 36px); font-weight: 800; line-height: 1.25; letter-spacing: -.06em; }
+      .mobile-break { display: none; }
+      .intro-copy { margin: 11px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+
+      .quiz-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 12px; font-weight: 700; }
+      .question-count { color: var(--blue); }
+      .question-count span { color: #a5aec0; font-weight: 500; }
+      .score-count { color: var(--muted); font-weight: 500; }
+      .score-count strong { margin-left: 5px; color: var(--ink); font-weight: 800; }
+      .progress-track { height: 5px; overflow: hidden; border-radius: 99px; background: #edf0f6; }
+      .progress-fill { width: 20%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #6479e5, #8a9afa); transition: width .3s ease; }
+      .question-block { padding: 27px 0 0; }
+      .question-text { margin: 0 0 18px; font-size: 19px; font-weight: 700; line-height: 1.55; letter-spacing: -.04em; }
+      .answer-list { display: grid; gap: 9px; }
+      .answer-option { display: flex; width: 100%; min-height: 52px; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; color: #46516a; background: white; text-align: left; cursor: pointer; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+      .answer-option:hover:not(:disabled) { transform: translateY(-1px); border-color: #b9c4ff; background: #fafaff; }
+      .answer-option:disabled { cursor: default; }
+      .option-letter { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border-radius: 8px; color: #78839b; background: #f2f4f8; font-size: 11px; font-weight: 800; }
+      .option-text { font-size: 13px; font-weight: 600; line-height: 1.5; }
+      .answer-option.is-correct { border-color: #8bd2bb; color: #176c59; background: var(--green-soft); }
+      .answer-option.is-correct .option-letter { color: white; background: var(--green); }
+      .answer-option.is-wrong { border-color: #f2b0ac; color: #a54045; background: var(--red-soft); }
+      .answer-option.is-wrong .option-letter { color: white; background: var(--red); }
+      .answer-option.is-answer { border-color: #8bd2bb; background: var(--green-soft); }
+      .feedback { margin-top: 14px; padding: 13px 15px; border-radius: 12px; background: #f6f8fc; }
+      .feedback-heading { display: flex; align-items: center; gap: 8px; }
+      .feedback-icon { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 50%; color: white; background: var(--green); font-size: 12px; font-weight: 800; }
+      .feedback.is-wrong .feedback-icon { background: var(--red); }
+      .feedback-heading p { margin: 0; color: var(--ink); font-size: 13px; font-weight: 800; }
+      .feedback-explanation { margin: 7px 0 0 29px; color: #68738a; font-size: 12px; line-height: 1.65; }
+      .primary-button { display: inline-flex; min-height: 47px; align-items: center; justify-content: center; gap: 15px; padding: 0 19px; border: 0; border-radius: 12px; color: white; background: var(--blue); box-shadow: 0 7px 15px #5068d82b; font-size: 13px; font-weight: 800; cursor: pointer; transition: background .16s ease, transform .16s ease; }
+      .primary-button:hover { transform: translateY(-1px); background: var(--blue-dark); }
+      .secondary-button { color: var(--blue); background: #eef1ff; box-shadow: none; }
+      .secondary-button:hover { color: white; background: var(--blue-dark); }
+      .next-button { width: 100%; margin-top: 12px; }
+      .next-button span, .primary-button span { font-size: 17px; }
+      .result { padding: 22px 0 17px; text-align: center; }
+      .result-badge { display: grid; width: 68px; height: 68px; place-items: center; margin: 0 auto 22px; border: 8px solid #e7eaff; border-radius: 50%; color: white; background: var(--blue); font-size: 13px; font-weight: 800; box-shadow: 0 0 0 7px #f5f6ff; }
+      .result h2 { margin: 0; font-size: 25px; letter-spacing: -.05em; }
+      .result-score { margin: 12px 0 0; color: var(--blue); font-size: 32px; font-weight: 800; letter-spacing: -.04em; }
+      .result-copy { margin: 7px 0 21px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+      .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+      .card-footer { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 24px; padding-top: 17px; border-top: 1px solid #f0f2f6; color: #9aa3b4; font-size: 11px; }
+      .footer-dot { width: 5px; height: 5px; border-radius: 50%; background: #8a9afa; }
+      .page-caption { margin: 17px 0 0; color: #a4acba; text-align: center; font-size: 11px; }
+
+      @media (max-width: 600px) {
+        .page-shell { width: min(100% - 24px, 460px); padding-top: 16px; }
+        .topbar { margin-bottom: 18px; }
+        .quiz-card { padding: 27px 21px 18px; border-radius: 21px; }
+        .intro { margin-bottom: 25px; }
+        .mobile-break { display: initial; }
+        .intro-copy { max-width: 280px; font-size: 13px; }
+        .question-block { padding-top: 23px; }
+        .question-text { font-size: 17px; }
+        .answer-option { min-height: 50px; padding: 9px 11px; }
+        .option-text { font-size: 12px; }
+        .card-footer { margin-top: 21px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
   </head>
   <body>
     <main class="page-shell">
@@ -16,22 +119,22 @@
           <span class="brand-mark" aria-hidden="true">지</span>
           <span>지리 한입</span>
         </a>
-        <span class="topbar-note">중등 지리 · 5문제</span>
+        <span class="topbar-note">중등 지리 · 랜덤 5문제</span>
       </header>
 
       <section class="quiz-card" aria-labelledby="page-title">
         <div class="intro">
           <p class="eyebrow">오늘의 미니 퀴즈</p>
           <h1 id="page-title">세상을 읽는<br class="mobile-break" /> 지리 한입</h1>
-          <p class="intro-copy">이번엔 개념을 적용해 풀어 보세요. 답을 고르면 바로 확인할 수 있어요.</p>
+          <p class="intro-copy">20문제 중 5문제가 무작위로 나와요. 답을 고르면 해설을 바로 확인할 수 있어요.</p>
         </div>
 
         <div id="quiz" class="quiz" aria-live="polite">
           <div class="quiz-meta">
-            <span id="question-count" class="question-count">문제 1 <span>/ 5</span></span>
-            <span id="score-count" class="score-count">현재 점수 <strong>0</strong></span>
+            <span id="question-count" class="question-count"></span>
+            <span class="score-count">현재 점수 <strong id="score-value">0</strong></span>
           </div>
-          <div class="progress-track" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
+          <div id="progress-track" class="progress-track" role="progressbar" aria-label="퀴즈 진행률" aria-valuemin="0" aria-valuemax="5" aria-valuenow="1">
             <div id="progress-fill" class="progress-fill"></div>
           </div>
 
@@ -48,21 +151,305 @@
             <p id="feedback-explanation" class="feedback-explanation"></p>
           </div>
 
-          <button id="next-button" class="primary-button next-button" type="button" hidden>다음 문제 <span aria-hidden="true">→</span></button>
+          <button id="next-button" class="primary-button next-button" type="button" hidden></button>
         </div>
 
         <section id="result" class="result" aria-live="polite" hidden>
           <div class="result-badge" aria-hidden="true">완료!</div>
-          <p class="eyebrow">퀴즈 결과</p>
+          <p class="eyebrow" id="result-eyebrow">퀴즈 결과</p>
           <h2 id="result-title">멋지게 마쳤어요</h2>
           <p id="result-score" class="result-score"></p>
           <p id="result-copy" class="result-copy"></p>
-          <button id="restart-button" class="primary-button" type="button">다시 풀기 <span aria-hidden="true">↻</span></button>
+          <div class="result-actions">
+            <button id="review-button" class="primary-button secondary-button" type="button" hidden>오답 복습 <span aria-hidden="true">↻</span></button>
+            <button id="restart-button" class="primary-button" type="button">새 퀴즈 풀기 <span aria-hidden="true">→</span></button>
+          </div>
         </section>
 
         <footer class="card-footer"><span class="footer-dot" aria-hidden="true"></span>정답을 맞히며 지도를 넓혀 가요</footer>
       </section>
       <p class="page-caption">하루 5문제, 지리 감각 한 스푼</p>
     </main>
+
+    <script>
+      const QUESTION_COUNT = 5;
+      const questions = [
+        {
+          prompt: '위도가 비슷한 두 도시 중 한 도시는 해발 100m, 다른 도시는 해발 1,500m에 있습니다. 높은 곳에 있는 도시의 평균 기온이 더 낮은 주된 까닭은 무엇일까요?',
+          choices: ['해발 고도가 높을수록 기온이 낮아지기 때문에', '경도가 동쪽으로 이동할수록 기온이 낮아지기 때문에', '적도에서 멀어질수록 기온이 낮아지기 때문에', '바다와 가까울수록 기온이 낮아지기 때문에'],
+          answer: 0,
+          explanation: '위도가 비슷하다면 태양 에너지의 차이는 크지 않습니다. 일반적으로 해발 고도가 높아질수록 기온이 낮아집니다.'
+        },
+        {
+          prompt: '축척이 1:250,000인 지도에서 두 지점 사이의 거리가 3.6cm입니다. 실제 거리는 얼마일까요?',
+          choices: ['900m', '3.6km', '9km', '90km'],
+          answer: 2,
+          explanation: '지도 1cm는 실제 250,000cm, 즉 2.5km입니다. 2.5km × 3.6 = 실제 거리 9km입니다.'
+        },
+        {
+          prompt: '여름에는 바다에서 육지로 습한 바람이 불어 비가 많이 오고, 겨울에는 육지에서 바다로 건조한 바람이 붑니다. 이 강수 차이를 가장 잘 설명하는 요인은 무엇일까요?',
+          choices: ['계절에 따라 바람 방향이 바뀌는 계절풍', '위도에 따라 태양 고도가 달라지는 현상', '산맥을 넘으며 공기가 따뜻해지는 현상', '해류가 해안의 기온을 조절하는 현상'],
+          answer: 0,
+          explanation: '계절풍은 계절에 따라 바람 방향이 바뀝니다. 여름 계절풍은 바다의 습기를 육지로 가져와 강수를 늘릴 수 있습니다.'
+        },
+        {
+          prompt: 'A 지점은 해발 140m, B 지점은 해발 260m입니다. 두 지점의 높이 차이는 얼마일까요?',
+          choices: ['80m', '100m', '120m', '140m'],
+          answer: 2,
+          explanation: '두 지점의 높이 차이는 260m − 140m = 120m입니다.'
+        },
+        {
+          prompt: '인구 피라미드에서 아래쪽(어린 연령층)은 좁아지고 위쪽(고령층)은 넓어지고 있습니다. 이 나라에서 진행 중일 가능성이 큰 변화는 무엇일까요?',
+          choices: ['출생률 상승과 유소년층 증가', '고령화와 출생률 저하', '유소년층 증가와 평균 수명 감소', '인구의 농촌 집중'],
+          answer: 1,
+          explanation: '인구 피라미드 아래쪽이 좁아지면 출생률 저하를, 위쪽이 넓어지면 고령 인구 증가를 생각할 수 있습니다.'
+        },
+        {
+          prompt: '위도에 대한 설명으로 옳은 것은 무엇일까요?',
+          choices: ['적도를 기준으로 남북의 위치를 나타낸다', '본초 자오선을 기준으로 동서의 위치를 나타낸다', '날짜 변경선을 기준으로 시간을 나타낸다', '해수면에서부터의 높이를 나타낸다'],
+          answer: 0,
+          explanation: '위도는 적도를 기준으로 한 지구상의 남북 위치이며, 적도에서 0°부터 남북극의 90°까지 나타냅니다.'
+        },
+        {
+          prompt: '경도 15° 차이는 현지 시각으로 대략 몇 시간 차이에 해당할까요?',
+          choices: ['15분', '30분', '1시간', '3시간'],
+          answer: 2,
+          explanation: '지구는 약 24시간 동안 360° 회전하므로 경도 15° 차이는 약 1시간의 시각 차이에 해당합니다.'
+        },
+        {
+          prompt: '축척이 1:50,000인 지도와 1:250,000인 지도가 있습니다. 더 넓은 지역을 간략하게 나타내는 지도는 무엇일까요?',
+          choices: ['1:50,000 지도', '1:250,000 지도', '두 지도 모두 같은 넓이를 나타낸다', '축척만으로는 비교할 수 없다'],
+          answer: 1,
+          explanation: '축척의 분모가 큰 1:250,000 지도는 실제 거리를 더 크게 줄여 나타내므로 더 넓은 지역을 간략히 보여 줍니다.'
+        },
+        {
+          prompt: '인구 밀도는 어떻게 구할까요?',
+          choices: ['면적 ÷ 인구', '인구 ÷ 면적', '출생자 수 ÷ 사망자 수', '도시 인구 ÷ 전체 인구'],
+          answer: 1,
+          explanation: '인구 밀도는 일정한 면적에 얼마나 많은 사람이 사는지 나타내며, 인구를 면적으로 나누어 구합니다.'
+        },
+        {
+          prompt: '바닷가 지역은 내륙 지역보다 연중 기온 변화가 작은 경우가 많습니다. 주된 이유는 무엇일까요?',
+          choices: ['바닷물이 육지보다 천천히 데워지고 식기 때문에', '바닷가에는 항상 구름이 없기 때문에', '바닷가의 위도가 더 낮기 때문에', '바다에서는 바람이 불지 않기 때문에'],
+          answer: 0,
+          explanation: '물은 땅보다 천천히 데워지고 천천히 식습니다. 바다는 주변 지역의 기온 변화를 완화하는 역할을 합니다.'
+        },
+        {
+          prompt: '산맥의 바람받이 사면에서 비가 많이 내릴 수 있는 까닭은 무엇일까요?',
+          choices: ['공기가 산을 따라 올라가며 식고 수증기가 응결하기 때문에', '공기가 산을 내려가며 차가워지기 때문에', '산꼭대기에서 바닷물이 증발하기 때문에', '산맥이 태양빛을 모두 막기 때문에'],
+          answer: 0,
+          explanation: '습한 공기가 산을 타고 오르면 기온이 낮아져 수증기가 응결하고 비나 눈이 내릴 수 있습니다.'
+        },
+        {
+          prompt: '지도에서 축척이 큰 지도의 일반적인 특징은 무엇일까요?',
+          choices: ['좁은 지역을 자세히 나타낸다', '넓은 지역을 아주 간략하게 나타낸다', '지구 전체만 나타낸다', '항상 등고선이 없다'],
+          answer: 0,
+          explanation: '축척이 큰 지도는 실제 지표의 작은 범위를 상대적으로 크게 나타내므로 세부 정보를 더 자세히 담을 수 있습니다.'
+        },
+        {
+          prompt: '도시화가 진행될 때 흔히 나타나는 변화는 무엇일까요?',
+          choices: ['도시 인구 비율이 높아진다', '농촌 인구만 증가한다', '교통과 주거 문제가 사라진다', '모든 산업이 농업으로 바뀐다'],
+          answer: 0,
+          explanation: '도시화는 인구와 기능이 도시에 집중되면서 전체 인구 중 도시 인구의 비율이 높아지는 현상입니다.'
+        },
+        {
+          prompt: '낮과 밤이 생기는 가장 직접적인 원인은 무엇일까요?',
+          choices: ['지구의 자전', '지구의 공전', '달의 공전', '계절풍'],
+          answer: 0,
+          explanation: '지구가 자전하면서 한쪽은 태양빛을 받아 낮이 되고 반대쪽은 밤이 됩니다.'
+        },
+        {
+          prompt: '하천의 상류 지역에서 일반적으로 더 잘 나타나는 지형은 무엇일까요?',
+          choices: ['급경사와 깊은 골짜기', '넓은 삼각주', '넓은 범람원', '완만한 하구'],
+          answer: 0,
+          explanation: '하천 상류는 경사가 급하고 침식 작용이 활발해 V자 골짜기 같은 지형이 나타나기 쉽습니다.'
+        },
+        {
+          type: 'boolean',
+          prompt: '적도는 위도 0°이며 지구를 북반구와 남반구로 나눕니다.',
+          choices: ['참', '거짓'],
+          answer: 0,
+          explanation: '적도는 위도 0°인 선으로, 지구를 북반구와 남반구로 나눕니다.'
+        },
+        {
+          type: 'boolean',
+          prompt: '경도는 본초 자오선을 기준으로 동서의 위치를 나타냅니다.',
+          choices: ['참', '거짓'],
+          answer: 0,
+          explanation: '경도는 본초 자오선을 기준으로 동쪽 또는 서쪽으로 얼마나 떨어져 있는지 나타냅니다.'
+        },
+        {
+          type: 'boolean',
+          prompt: '기후는 특정 하루의 날씨를 뜻합니다.',
+          choices: ['참', '거짓'],
+          answer: 1,
+          explanation: '기후는 한 지역에서 오랜 기간 반복해 나타나는 날씨의 평균적인 상태를 뜻합니다.'
+        },
+        {
+          type: 'boolean',
+          prompt: '등고선은 지도에서 높이가 같은 지점을 연결한 선입니다.',
+          choices: ['참', '거짓'],
+          answer: 0,
+          explanation: '등고선은 해발 높이가 같은 지점들을 연결해 지형의 높낮이를 보여 줍니다.'
+        },
+        {
+          type: 'boolean',
+          prompt: '북반구와 남반구는 계절이 대체로 서로 반대입니다.',
+          choices: ['참', '거짓'],
+          answer: 0,
+          explanation: '지구 자전축이 기울어진 채 공전하기 때문에 북반구와 남반구는 계절이 대체로 반대로 나타납니다.'
+        }
+      ];
+
+      const quiz = document.querySelector('#quiz');
+      const result = document.querySelector('#result');
+      const questionCount = document.querySelector('#question-count');
+      const scoreValue = document.querySelector('#score-value');
+      const progressTrack = document.querySelector('#progress-track');
+      const progressFill = document.querySelector('#progress-fill');
+      const questionText = document.querySelector('#question-text');
+      const answerList = document.querySelector('#answer-list');
+      const feedback = document.querySelector('#feedback');
+      const feedbackIcon = document.querySelector('#feedback-icon');
+      const feedbackTitle = document.querySelector('#feedback-title');
+      const feedbackExplanation = document.querySelector('#feedback-explanation');
+      const nextButton = document.querySelector('#next-button');
+      const resultEyebrow = document.querySelector('#result-eyebrow');
+      const resultTitle = document.querySelector('#result-title');
+      const resultScore = document.querySelector('#result-score');
+      const resultCopy = document.querySelector('#result-copy');
+      const reviewButton = document.querySelector('#review-button');
+      const restartButton = document.querySelector('#restart-button');
+
+      let roundQuestions = [];
+      let wrongQuestions = [];
+      let activeQuestions = [];
+      let currentIndex = 0;
+      let score = 0;
+      let mode = 'quiz';
+
+      function shuffledCopy(items) {
+        const copy = [...items];
+        for (let i = copy.length - 1; i > 0; i -= 1) {
+          const randomIndex = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[randomIndex]] = [copy[randomIndex], copy[i]];
+        }
+        return copy;
+      }
+
+      function startQuiz() {
+        roundQuestions = shuffledCopy(questions).slice(0, QUESTION_COUNT);
+        wrongQuestions = [];
+        activeQuestions = roundQuestions;
+        currentIndex = 0;
+        score = 0;
+        mode = 'quiz';
+        result.hidden = true;
+        quiz.hidden = false;
+        renderQuestion();
+        answerList.querySelector('button')?.focus();
+      }
+
+      function renderQuestion() {
+        const question = activeQuestions[currentIndex];
+        const total = activeQuestions.length;
+        const label = mode === 'review' ? '복습' : '문제';
+        questionCount.innerHTML = `${label} ${currentIndex + 1} <span>/ ${total}</span>`;
+        scoreValue.textContent = String(score);
+        progressTrack.setAttribute('aria-valuemax', String(total));
+        progressTrack.setAttribute('aria-valuenow', String(currentIndex + 1));
+        progressFill.style.width = `${((currentIndex + 1) / total) * 100}%`;
+        questionText.textContent = question.prompt;
+        answerList.replaceChildren();
+        feedback.hidden = true;
+        feedback.classList.remove('is-wrong');
+        nextButton.hidden = true;
+
+        question.choices.forEach((choice, index) => {
+          const button = document.createElement('button');
+          const marker = question.type === 'boolean' ? (index === 0 ? 'O' : 'X') : String.fromCharCode(65 + index);
+          button.className = 'answer-option';
+          button.type = 'button';
+          button.dataset.index = String(index);
+          button.innerHTML = '<span class="option-letter" aria-hidden="true"></span><span class="option-text"></span>';
+          button.querySelector('.option-letter').textContent = marker;
+          button.querySelector('.option-text').textContent = choice;
+          button.addEventListener('click', () => chooseAnswer(index));
+          answerList.append(button);
+        });
+      }
+
+      function chooseAnswer(selectedIndex) {
+        const question = activeQuestions[currentIndex];
+        const buttons = [...answerList.querySelectorAll('.answer-option')];
+        if (buttons.some((button) => button.disabled)) return;
+
+        buttons.forEach((button) => { button.disabled = true; });
+        const correct = selectedIndex === question.answer;
+        if (mode === 'quiz') {
+          if (correct) score += 1;
+          else wrongQuestions.push(question);
+        }
+        scoreValue.textContent = String(score);
+
+        buttons[question.answer].classList.add('is-answer', 'is-correct');
+        if (!correct) buttons[selectedIndex].classList.add('is-wrong');
+
+        feedback.hidden = false;
+        feedback.classList.toggle('is-wrong', !correct);
+        feedbackIcon.textContent = correct ? '✓' : '!';
+        feedbackTitle.textContent = mode === 'review'
+          ? (correct ? '이번엔 맞혔어요!' : '정답을 다시 확인해 보세요.')
+          : (correct ? '정답이에요!' : '아쉬워요. 정답을 확인해 보세요.');
+        feedbackExplanation.textContent = question.explanation;
+
+        const isLast = currentIndex === activeQuestions.length - 1;
+        const nextLabel = isLast
+          ? (mode === 'review' ? '복습 마치기' : '결과 보기')
+          : (mode === 'review' ? '다음 오답' : '다음 문제');
+        nextButton.innerHTML = `${nextLabel} <span aria-hidden="true">→</span>`;
+        nextButton.hidden = false;
+        nextButton.focus();
+      }
+
+      function showResult(reviewComplete = false) {
+        quiz.hidden = true;
+        result.hidden = false;
+        resultEyebrow.textContent = reviewComplete ? '오답 복습' : '퀴즈 결과';
+        resultTitle.textContent = reviewComplete
+          ? '복습을 마쳤어요'
+          : (score === QUESTION_COUNT ? '완벽해요!' : score >= 3 ? '멋지게 마쳤어요' : '좋은 연습이었어요');
+        resultScore.textContent = `${QUESTION_COUNT}문제 중 ${score}문제 정답`;
+        resultCopy.textContent = reviewComplete
+          ? '퀴즈 점수는 그대로예요. 새 문제에 도전해 보세요.'
+          : (wrongQuestions.length ? '오답을 복습하거나 새 퀴즈에 도전해 보세요.' : '지리 감각이 아주 훌륭해요. 새 퀴즈에 도전해 보세요.');
+        reviewButton.hidden = reviewComplete || wrongQuestions.length === 0;
+        restartButton.innerHTML = '새 퀴즈 풀기 <span aria-hidden="true">→</span>';
+        restartButton.focus();
+      }
+
+      nextButton.addEventListener('click', () => {
+        if (currentIndex === activeQuestions.length - 1) {
+          showResult(mode === 'review');
+          return;
+        }
+        currentIndex += 1;
+        renderQuestion();
+        questionText.focus();
+      });
+
+      reviewButton.addEventListener('click', () => {
+        activeQuestions = [...wrongQuestions];
+        currentIndex = 0;
+        mode = 'review';
+        result.hidden = true;
+        quiz.hidden = false;
+        renderQuestion();
+        answerList.querySelector('button')?.focus();
+      });
+
+      restartButton.addEventListener('click', startQuiz);
+      startQuiz();
+    </script>
   </body>
 </html>
